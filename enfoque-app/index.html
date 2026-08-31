@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Enfoque</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Enfoque">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Organizador diario pensado para TDAH: captura rápida, tareas de hoy, enfoque y hábitos.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ======= HEADER ======= -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span id="greeting">Hola</span>
+      <span id="today-date"></span>
+    </div>
+    <button id="settings-btn" class="icon-btn" aria-label="Ajustes">⚙️</button>
+  </header>
+
+  <!-- ======= VIEWS ======= -->
+  <main id="views">
+
+    <!-- ---- HOY ---- -->
+    <section id="view-hoy" class="view active">
+
+      <div class="focus-card" id="focus-card">
+        <div class="focus-card-label">Ahora mismo</div>
+        <div class="focus-card-empty" id="focus-empty">
+          Elige una tarea de abajo para enfocarte en <b>una sola cosa</b>.
+        </div>
+        <div class="focus-card-active" id="focus-active" hidden>
+          <div class="focus-task-title" id="focus-task-title"></div>
+          <div class="focus-actions">
+            <button class="btn btn-primary" id="focus-start-timer">▶️ Enfocar 25 min</button>
+            <button class="btn btn-ghost" id="focus-done">✔️ Hecho</button>
+            <button class="btn btn-ghost" id="focus-clear">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quickadd">
+        <input id="quickadd-input" type="text" placeholder="Suéltalo aquí antes de que se te olvide…" autocomplete="off">
+        <button id="quickadd-btn" class="btn btn-primary btn-round" aria-label="Añadir">＋</button>
+      </div>
+
+      <div class="section-row">
+        <h2>Hoy <span class="count-pill" id="today-count">0</span></h2>
+        <div class="progress-mini">
+          <div class="progress-mini-bar" id="today-progress-bar"></div>
+        </div>
+      </div>
+      <ul class="task-list" id="today-list"></ul>
+
+      <div class="section-row section-row-top">
+        <h2>Sin agendar <span class="count-pill" id="inbox-count">0</span></h2>
+      </div>
+      <p class="hint">Todo lo que capturas cae aquí. Arrástralo a "Hoy" cuando quieras hacerlo.</p>
+      <ul class="task-list" id="inbox-list"></ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-emoji">🌱</div>
+        <p>Sin tareas todavía. Escribe lo primero que tengas en la cabeza arriba.</p>
+      </div>
+
+    </section>
+
+    <!-- ---- TAREAS ---- -->
+    <section id="view-tareas" class="view">
+      <div class="section-row">
+        <h2>Todas las tareas</h2>
+      </div>
+      <div class="filter-chips" id="project-chips"></div>
+      <ul class="task-list" id="all-list"></ul>
+
+      <button id="add-project-btn" class="btn btn-ghost btn-block">＋ Nueva lista/proyecto</button>
+    </section>
+
+    <!-- ---- ENFOQUE (Pomodoro) ---- -->
+    <section id="view-enfoque" class="view">
+      <div class="timer-wrap">
+        <div class="timer-task" id="timer-task-label">Sin tarea seleccionada</div>
+        <div class="timer-ring">
+          <svg viewBox="0 0 200 200" class="timer-svg">
+            <circle cx="100" cy="100" r="90" class="timer-track"/>
+            <circle cx="100" cy="100" r="90" class="timer-progress" id="timer-progress"/>
+          </svg>
+          <div class="timer-display" id="timer-display">25:00</div>
+        </div>
+        <div class="timer-modes">
+          <button class="mode-btn active" data-min="25">Enfoque 25</button>
+          <button class="mode-btn" data-min="15">Enfoque 15</button>
+          <button class="mode-btn" data-min="5">Descanso 5</button>
+        </div>
+        <div class="timer-controls">
+          <button id="timer-toggle" class="btn btn-primary btn-lg">▶️ Empezar</button>
+          <button id="timer-reset" class="btn btn-ghost">Reiniciar</button>
+        </div>
+        <div class="timer-stats">
+          <div><span id="sessions-today">0</span><small>sesiones hoy</small></div>
+          <div><span id="focus-minutes-today">0</span><small>min. enfocado</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- HÁBITOS ---- -->
+    <section id="view-habitos" class="view">
+      <div class="section-row">
+        <h2>Hábitos diarios</h2>
+      </div>
+      <ul class="habit-list" id="habit-list"></ul>
+      <div class="quickadd">
+        <input id="habit-input" type="text" placeholder="Nuevo hábito (ej. Tomar agua)" autocomplete="off">
+        <button id="habit-add-btn" class="btn btn-primary btn-round" aria-label="Añadir hábito">＋</button>
+      </div>
+    </section>
+
+    <!-- ---- YO / AJUSTES ---- -->
+    <section id="view-yo" class="view">
+      <div class="section-row"><h2>Tu progreso</h2></div>
+      <div class="stats-grid">
+        <div class="stat-box"><span id="stat-streak">0</span><small>días de racha</small></div>
+        <div class="stat-box"><span id="stat-done-total">0</span><small>tareas completadas</small></div>
+        <div class="stat-box"><span id="stat-sessions-total">0</span><small>sesiones de enfoque</small></div>
+      </div>
+
+      <div class="section-row"><h2>Ajustes</h2></div>
+      <div class="settings-list">
+        <label class="settings-row">
+          <span>Sonido al completar</span>
+          <input type="checkbox" id="setting-sound" checked>
+        </label>
+        <label class="settings-row">
+          <span>Vibración (si el dispositivo lo soporta)</span>
+          <input type="checkbox" id="setting-vibrate" checked>
+        </label>
+        <label class="settings-row">
+          <span>Modo oscuro</span>
+          <input type="checkbox" id="setting-dark" checked>
+        </label>
+      </div>
+
+      <div class="section-row"><h2>Datos</h2></div>
+      <p class="hint">Todo se guarda solo en este dispositivo. Haz una copia por si acaso.</p>
+      <div class="settings-actions">
+        <button id="export-btn" class="btn btn-ghost btn-block">⬇️ Exportar copia de seguridad</button>
+        <button id="import-btn" class="btn btn-ghost btn-block">⬆️ Importar copia de seguridad</button>
+        <input type="file" id="import-file" accept="application/json" hidden>
+        <button id="reset-btn" class="btn btn-danger btn-block">🗑️ Borrar todos los datos</button>
+      </div>
+
+      <p class="footer-note">Enfoque · hecho para funcionar sin fricción.</p>
+    </section>
+
+  </main>
+
+  <!-- ======= TASK EDIT SHEET ======= -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+  <div id="task-sheet" class="sheet" hidden>
+    <div class="sheet-handle"></div>
+    <input id="sheet-title" class="sheet-title-input" type="text" placeholder="Título de la tarea">
+    <div class="sheet-row">
+      <label>Prioridad</label>
+      <div class="priority-picker" id="sheet-priority">
+        <button data-p="alta" class="prio-btn prio-alta">🔴 Alta</button>
+        <button data-p="media" class="prio-btn prio-media">🟡 Media</button>
+        <button data-p="baja" class="prio-btn prio-baja">🟢 Baja</button>
+      </div>
+    </div>
+    <div class="sheet-row">
+      <label>Cuándo</label>
+      <div class="when-picker" id="sheet-when">
+        <button data-w="hoy">Hoy</button>
+        <button data-w="manana">Mañana</button>
+        <button data-w="algun_dia">Algún día</button>
+      </div>
+    </div>
+    <div class="sheet-row">
+      <label>Minutos estimados</label>
+      <div class="est-picker" id="sheet-estimate">
+        <button data-e="5">5</button>
+        <button data-e="15">15</button>
+        <button data-e="30">30</button>
+        <button data-e="60">60+</button>
+      </div>
+    </div>
+    <div class="sheet-row">
+      <label>Subtareas <span class="hint-inline">(divide lo grande en pasos pequeños)</span></label>
+      <ul id="sheet-subtasks" class="subtask-list"></ul>
+      <div class="subtask-add">
+        <input id="sheet-subtask-input" type="text" placeholder="Añadir paso…">
+        <button id="sheet-subtask-add-btn" class="btn btn-ghost btn-round-sm">＋</button>
+      </div>
+    </div>
+    <div class="sheet-buttons">
+      <button id="sheet-delete" class="btn btn-danger">Eliminar</button>
+      <button id="sheet-save" class="btn btn-primary">Guardar</button>
+    </div>
+  </div>
+
+  <!-- ======= BOTTOM NAV ======= -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="hoy"><span class="nav-icon">🏠</span><span>Hoy</span></button>
+    <button class="nav-btn" data-view="tareas"><span class="nav-icon">📋</span><span>Tareas</span></button>
+    <button class="nav-btn" data-view="enfoque"><span class="nav-icon">⏱️</span><span>Enfoque</span></button>
+    <button class="nav-btn" data-view="habitos"><span class="nav-icon">🔁</span><span>Hábitos</span></button>
+    <button class="nav-btn" data-view="yo"><span class="nav-icon">📈</span><span>Yo</span></button>
+  </nav>
+
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
